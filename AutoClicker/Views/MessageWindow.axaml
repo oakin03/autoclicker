@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AutoClicker.Views.MessageWindow"
+        Icon="/Assets/logo.png"
+        Width="460" Height="245"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+  <Border Margin="16" Padding="20" CornerRadius="16" Background="#121A2B" BorderBrush="#26334A" BorderThickness="1">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+      <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+      <TextBlock x:Name="MessageText" Grid.Row="1" Foreground="#B9C7DA" TextWrapping="Wrap" />
+      <Button x:Name="OkButton" Grid.Row="2" Content="OK" HorizontalAlignment="Right" Padding="18,9" Background="#3B82F6" Foreground="White" />
+    </Grid>
+  </Border>
+</Window>

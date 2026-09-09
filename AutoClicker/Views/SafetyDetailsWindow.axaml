@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AutoClicker.Views.SafetyDetailsWindow"
+        Title="Safety Details"
+        Icon="/Assets/logo.png"
+        Width="560" Height="470"
+        MinWidth="480" MinHeight="410"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+  <Border Margin="16" Padding="20" CornerRadius="16" Background="#121A2B" BorderBrush="#26334A" BorderThickness="1">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="TitleText" Text="Safety details" FontSize="22" FontWeight="SemiBold" Foreground="White" />
+        <TextBlock x:Name="IntroText" Text="AutoClicker includes the following safeguards." Foreground="#9FB0C8" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10">
+          <Border Padding="12" CornerRadius="10" Background="#0E1728">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="LoopTitleText" FontWeight="SemiBold" Foreground="#DCE8F7" />
+              <TextBlock x:Name="LoopBodyText" Foreground="#9FB0C8" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Padding="12" CornerRadius="10" Background="#0E1728">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="HotkeyTitleText" FontWeight="SemiBold" Foreground="#DCE8F7" />
+              <TextBlock x:Name="HotkeyBodyText" Foreground="#9FB0C8" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Padding="12" CornerRadius="10" Background="#0E1728">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="IntervalTitleText" FontWeight="SemiBold" Foreground="#DCE8F7" />
+              <TextBlock x:Name="IntervalBodyText" Foreground="#9FB0C8" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Padding="12" CornerRadius="10" Background="#0E1728">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="PlanTitleText" FontWeight="SemiBold" Foreground="#DCE8F7" />
+              <TextBlock x:Name="PlanBodyText" Foreground="#9FB0C8" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Button x:Name="CloseButton" Grid.Row="2" HorizontalAlignment="Right" Content="Close" Padding="18,9" Background="#3B82F6" Foreground="White" />
+    </Grid>
+  </Border>
+</Window>

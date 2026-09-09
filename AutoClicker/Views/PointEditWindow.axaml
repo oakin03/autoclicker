@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AutoClicker.Views.PointEditWindow"
+        Icon="/Assets/logo.png"
+        Title="Edit Point"
+        Width="480" Height="390"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+  <Border Margin="16" Padding="20" CornerRadius="16" Background="#121A2B" BorderBrush="#26334A" BorderThickness="1">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+      <TextBlock x:Name="TitleText" Text="Edit point" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+      <Grid Grid.Row="1" ColumnDefinitions="90,*" ColumnSpacing="10">
+        <TextBlock Text="X" VerticalAlignment="Center" Foreground="#9FB0C8" />
+        <NumericUpDown x:Name="XBox" Grid.Column="1" Minimum="0" Maximum="100000" Increment="1" FormatString="0" ParsingNumberStyle="None" ClipValueToMinMax="True" Height="38" />
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="90,*" ColumnSpacing="10">
+        <TextBlock Text="Y" VerticalAlignment="Center" Foreground="#9FB0C8" />
+        <NumericUpDown x:Name="YBox" Grid.Column="1" Minimum="0" Maximum="100000" Increment="1" FormatString="0" ParsingNumberStyle="None" ClipValueToMinMax="True" Height="38" />
+      </Grid>
+      <Grid Grid.Row="3" ColumnDefinitions="90,*,130" ColumnSpacing="10">
+        <TextBlock x:Name="DelayLabelText" Text="Delay" VerticalAlignment="Center" Foreground="#9FB0C8" />
+        <NumericUpDown x:Name="DelayBox" Grid.Column="1" Minimum="100" Increment="100" FormatString="0.##" ParsingNumberStyle="AllowDecimalPoint" ClipValueToMinMax="True" Height="38" />
+        <ComboBox x:Name="UnitBox" Grid.Column="2" Height="38">
+          <ComboBoxItem x:Name="MillisecondsItem" Content="ms" />
+          <ComboBoxItem x:Name="SecondsItem" Content="second" />
+          <ComboBoxItem x:Name="MinutesItem" Content="minute" />
+        </ComboBox>
+      </Grid>
+      <TextBlock x:Name="NoteText" Grid.Row="4" Text="X/Y values start at 0." Foreground="#71829C" TextWrapping="Wrap" VerticalAlignment="Top" />
+      <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button x:Name="CancelButton" Content="Cancel" Padding="18,9" />
+        <Button x:Name="SaveButton" Content="Save" Padding="18,9" Background="#3B82F6" Foreground="White" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

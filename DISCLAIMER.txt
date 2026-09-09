@@ -1,0 +1,3 @@
+AutoClicker - Sorumluluk Reddi
+
+Bu yazılım genel bir otomasyon aracıdır. Kullanıcıların üçüncü taraf platformların kullanım koşullarını ihlal edecek şekilde kullanımından doğacak sorumluluk kullanıcıya aittir.

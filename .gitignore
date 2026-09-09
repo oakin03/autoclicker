@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/
+publish/
+AppDir/
+*.user
+*.suo
+*.dmg
+*.AppImage

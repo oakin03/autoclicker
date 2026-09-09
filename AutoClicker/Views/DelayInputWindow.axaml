@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AutoClicker.Views.DelayInputWindow"
+        Icon="/Assets/logo.png"
+        Title="Delay"
+        Width="430" Height="260"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+  <Border Margin="16" Padding="20" CornerRadius="16" Background="#121A2B" BorderBrush="#26334A" BorderThickness="1">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <TextBlock x:Name="HeadingText" Text="Delay" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+      <TextBlock x:Name="MinimumText" Grid.Row="1" Text="Minimum" Foreground="#9FB0C8" TextWrapping="Wrap" />
+      <Grid Grid.Row="2" ColumnDefinitions="*,140" ColumnSpacing="10" VerticalAlignment="Center">
+        <NumericUpDown x:Name="DelayBox" Minimum="100" Increment="100" FormatString="0.##" ParsingNumberStyle="AllowDecimalPoint" ClipValueToMinMax="True" Height="38" />
+        <ComboBox x:Name="UnitBox" Grid.Column="1" Height="38">
+          <ComboBoxItem x:Name="MillisecondsItem" Content="ms" />
+          <ComboBoxItem x:Name="SecondsItem" Content="second" />
+          <ComboBoxItem x:Name="MinutesItem" Content="minute" />
+        </ComboBox>
+      </Grid>
+      <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button x:Name="CancelButton" Content="Cancel" Padding="18,9" />
+        <Button x:Name="OkButton" Content="OK" Padding="18,9" Background="#3B82F6" Foreground="White" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

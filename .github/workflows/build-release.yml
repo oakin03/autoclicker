@@ -1,0 +1,301 @@
+name: Build and Release AutoClicker
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Prepare Windows icon
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python .github/scripts/create_windows_icon.py AutoClicker/Assets/logo.png AutoClicker/Assets/logo.ico
+
+      - name: Publish Windows self-contained single EXE
+        shell: pwsh
+        run: |
+          dotnet restore AutoClicker/AutoClicker.csproj
+          dotnet publish AutoClicker/AutoClicker.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:PublishTrimmed=false `
+            -p:DebugType=None `
+            -p:ApplicationIcon=Assets/logo.ico `
+            -o publish/windows
+          Move-Item publish/windows/AutoClicker.exe AutoClicker_windows.exe
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClicker_windows
+          path: AutoClicker_windows.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux Mint Cinnamon x64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve package version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.0.0-dev"
+          fi
+          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish Linux x64
+        run: |
+          dotnet restore AutoClicker/AutoClicker.csproj
+          dotnet publish AutoClicker/AutoClicker.csproj -c Release -r linux-x64 --self-contained true \
+            -p:PublishTrimmed=false \
+            -p:DebugType=None \
+            -o publish/linux
+
+      - name: Build AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p AppDir/usr/bin
+          cp -a publish/linux/. AppDir/usr/bin/
+          chmod +x AppDir/usr/bin/AutoClicker
+
+          cat > AppDir/AppRun <<'SCRIPT'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/AutoClicker" "$@"
+          SCRIPT
+          chmod +x AppDir/AppRun
+
+          cat > AppDir/autoclicker.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=AutoClicker
+          Exec=AutoClicker
+          Icon=autoclicker
+          Terminal=false
+          Categories=Utility;
+          DESKTOP
+
+          cp AutoClicker/Assets/logo.png AppDir/autoclicker.png
+          cp AutoClicker/Assets/logo.png AppDir/.DirIcon
+
+          curl --fail --location --retry 3 \
+            -o appimagetool.AppImage \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool.AppImage
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool.AppImage AppDir AutoClicker_linux.AppImage
+          chmod +x AutoClicker_linux.AppImage
+
+      - name: Build Linux Mint DEB
+        run: |
+          set -euo pipefail
+          mkdir -p deb/DEBIAN deb/opt/autoclicker deb/usr/bin \
+            deb/usr/share/applications deb/usr/share/icons/hicolor/256x256/apps
+
+          cp -a publish/linux/. deb/opt/autoclicker/
+          chmod +x deb/opt/autoclicker/AutoClicker
+          cp AutoClicker/Assets/logo.png deb/usr/share/icons/hicolor/256x256/apps/autoclicker.png
+
+          cat > deb/usr/bin/autoclicker <<'SCRIPT'
+          #!/bin/sh
+          exec /opt/autoclicker/AutoClicker "$@"
+          SCRIPT
+          chmod +x deb/usr/bin/autoclicker
+
+          cat > deb/usr/share/applications/autoclicker.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=AutoClicker
+          Exec=/usr/bin/autoclicker
+          Icon=autoclicker
+          Terminal=false
+          Categories=Utility;
+          DESKTOP
+
+          cat > deb/DEBIAN/control <<CONTROL
+          Package: autoclicker
+          Version: ${PACKAGE_VERSION}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Maintainer: oakin03
+          Depends: libx11-6, libxtst6, libfontconfig1
+          Description: General-purpose desktop click automation tool
+          CONTROL
+
+          dpkg-deb --build --root-owner-group deb AutoClicker_linux.deb
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClicker_linux
+          path: |
+            AutoClicker_linux.AppImage
+            AutoClicker_linux.deb
+          if-no-files-found: error
+
+  macos:
+    name: macOS Tahoe
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve app version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.0.0"
+          fi
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Prepare macOS icon
+        run: |
+          set -euo pipefail
+          mkdir -p icon.iconset
+          sips -z 16 16 AutoClicker/Assets/logo.png --out icon.iconset/icon_16x16.png >/dev/null
+          sips -z 32 32 AutoClicker/Assets/logo.png --out icon.iconset/icon_16x16@2x.png >/dev/null
+          sips -z 32 32 AutoClicker/Assets/logo.png --out icon.iconset/icon_32x32.png >/dev/null
+          sips -z 64 64 AutoClicker/Assets/logo.png --out icon.iconset/icon_32x32@2x.png >/dev/null
+          sips -z 128 128 AutoClicker/Assets/logo.png --out icon.iconset/icon_128x128.png >/dev/null
+          sips -z 256 256 AutoClicker/Assets/logo.png --out icon.iconset/icon_128x128@2x.png >/dev/null
+          sips -z 256 256 AutoClicker/Assets/logo.png --out icon.iconset/icon_256x256.png >/dev/null
+          sips -z 512 512 AutoClicker/Assets/logo.png --out icon.iconset/icon_256x256@2x.png >/dev/null
+          sips -z 512 512 AutoClicker/Assets/logo.png --out icon.iconset/icon_512x512.png >/dev/null
+          sips -z 1024 1024 AutoClicker/Assets/logo.png --out icon.iconset/icon_512x512@2x.png >/dev/null
+          iconutil -c icns icon.iconset -o AutoClicker.icns
+
+      - name: Publish macOS Apple Silicon and Intel
+        run: |
+          set -euo pipefail
+          dotnet restore AutoClicker/AutoClicker.csproj
+          dotnet publish AutoClicker/AutoClicker.csproj -c Release -r osx-arm64 --self-contained true \
+            -p:PublishTrimmed=false -p:DebugType=None -o publish/macos-arm64
+          dotnet publish AutoClicker/AutoClicker.csproj -c Release -r osx-x64 --self-contained true \
+            -p:PublishTrimmed=false -p:DebugType=None -o publish/macos-x64
+
+          ARM_APP="dmg/AutoClicker_macos_AppleSilicon.app"
+          INTEL_APP="dmg/AutoClicker_macos_Intel.app"
+          mkdir -p "$ARM_APP/Contents/MacOS" "$ARM_APP/Contents/Resources"
+          mkdir -p "$INTEL_APP/Contents/MacOS" "$INTEL_APP/Contents/Resources"
+
+          cp -a publish/macos-arm64/. "$ARM_APP/Contents/MacOS/"
+          cp -a publish/macos-x64/. "$INTEL_APP/Contents/MacOS/"
+          cp AutoClicker.icns "$ARM_APP/Contents/Resources/AutoClicker.icns"
+          cp AutoClicker.icns "$INTEL_APP/Contents/Resources/AutoClicker.icns"
+          chmod +x "$ARM_APP/Contents/MacOS/AutoClicker"
+          chmod +x "$INTEL_APP/Contents/MacOS/AutoClicker"
+
+          cat > "$ARM_APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>AutoClicker</string>
+            <key>CFBundleDisplayName</key><string>AutoClicker</string>
+            <key>CFBundleIdentifier</key><string>io.github.oakin03.autoclicker</string>
+            <key>CFBundleVersion</key><string>${APP_VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${APP_VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>AutoClicker</string>
+            <key>CFBundleIconFile</key><string>AutoClicker</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          PLIST
+
+          cat > "$INTEL_APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>AutoClicker</string>
+            <key>CFBundleDisplayName</key><string>AutoClicker</string>
+            <key>CFBundleIdentifier</key><string>io.github.oakin03.autoclicker</string>
+            <key>CFBundleVersion</key><string>${APP_VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${APP_VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>AutoClicker</string>
+            <key>CFBundleIconFile</key><string>AutoClicker</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          PLIST
+
+          cp DISCLAIMER.txt dmg/DISCLAIMER.txt
+          cat > dmg/WHICH_VERSION.txt <<'TXT'
+          Apple Silicon (M1/M2/M3/M4/M5 etc.): AutoClicker_macos_AppleSilicon.app
+          Intel Mac: AutoClicker_macos_Intel.app
+          TXT
+
+          hdiutil create -volname AutoClicker -srcfolder dmg -ov -format UDZO AutoClicker_macos.dmg
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClicker_macos
+          path: AutoClicker_macos.dmg
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release and upload files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            artifacts/AutoClicker_windows.exe \
+            artifacts/AutoClicker_linux.AppImage \
+            artifacts/AutoClicker_linux.deb \
+            artifacts/AutoClicker_macos.dmg \
+            DISCLAIMER.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "AutoClicker ${GITHUB_REF_NAME}" \
+            --generate-notes

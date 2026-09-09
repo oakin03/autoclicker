@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AutoClicker.Views.HotkeyCaptureWindow"
+        Icon="/Assets/logo.png"
+        Title="Change Hotkey"
+        Width="440" Height="240"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+  <Border Margin="16" Padding="22" CornerRadius="16" Background="#121A2B" BorderBrush="#26334A" BorderThickness="1">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <TextBlock x:Name="HeadingText" Text="New start / stop key" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+      <TextBlock x:Name="PressText" Grid.Row="1" Text="Press a key on the keyboard" FontSize="17" FontWeight="Bold" Foreground="#7CB5FF" />
+      <TextBlock x:Name="HintText" Grid.Row="2"
+                 Text="The first supported key you press will be saved."
+                 Foreground="#9FB0C8" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button x:Name="CancelButton" Grid.Row="3" Content="Cancel" HorizontalAlignment="Right" Padding="18,9" Focusable="False" />
+    </Grid>
+  </Border>
+</Window>
