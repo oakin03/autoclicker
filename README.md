@@ -2,6 +2,48 @@
 
 [Windows](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_windows.exe) · [Linux AppImage](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_linux.AppImage) · [Linux Mint DEB](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_linux.deb) · [macOS](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_macos.dmg)
 
+> Download links work once the first `v*` GitHub Release has been published.
+
+General-purpose desktop click automation for **Windows 10/11, Linux Mint Cinnamon (X11) and macOS Tahoe**, built with C# and .NET.
+
+## Features
+- Create multiple click points and preview all of them on screen at once
+- Drag crosshair markers to set coordinates, or edit X, Y and delay directly in the list
+- Delay units in milliseconds, seconds or minutes (minimum interval: 100 ms)
+- Save and open click plans; the last used plan loads automatically
+- Global start/stop hotkey (default **F6**), changeable from inside the app
+- Only one click loop at a time, with cancellable waits
+- Validation of plan files (size and value limits)
+- Turkish / English interface, chosen automatically from the system language
+
+## Supported platforms
+Windows 10/11 x64 · Linux Mint Cinnamon x64 (X11/Xorg) · macOS Tahoe (Apple Silicon and Intel)
+
+Linux Wayland sessions are not supported. On macOS the app is not notarised, so Gatekeeper may warn on first launch, and Accessibility permission is required.
+
+## Usage
+1. Click `+ Add` and drag the numbered crosshair to the target position
+2. Click `Confirm` and choose the delay and its unit
+3. Add more points the same way
+4. Press `Start` or the global hotkey
+
+## Building from source
+Requires the .NET 10 SDK:
+
+```bash
+dotnet restore
+dotnet run --project AutoClicker/AutoClicker.csproj
+```
+
+Pushing a `v*` tag builds the Windows, Linux and macOS packages with GitHub Actions and attaches them to a GitHub Release (see [`RELEASING.md`](RELEASING.md)).
+
+## Disclaimer
+This is a general-purpose automation tool. Users are responsible for complying with the terms of service of any third-party platform.
+
+---
+
+# AutoClicker (Türkçe)
+
 > İndirme bağlantıları ilk `v*` GitHub Release oluşturulduktan sonra çalışır.
 
 Windows 10/11, Linux Mint Cinnamon (X11) ve macOS Tahoe için genel amaçlı masaüstü tıklama otomasyonu.
