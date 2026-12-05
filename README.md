@@ -2,7 +2,6 @@
 
 [Windows](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_windows.exe) · [Linux AppImage](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_linux.AppImage) · [Linux Mint DEB](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_linux.deb) · [macOS](https://github.com/oakin03/autoclicker/releases/latest/download/AutoClicker_macos.dmg)
 
-> Download links work once the first `v*` GitHub Release has been published.
 
 General-purpose desktop click automation for **Windows 10/11, Linux Mint Cinnamon (X11) and macOS Tahoe**, built with C# and .NET.
 
@@ -44,7 +43,6 @@ This is a general-purpose automation tool. Users are responsible for complying w
 
 # AutoClicker (Türkçe)
 
-> İndirme bağlantıları ilk `v*` GitHub Release oluşturulduktan sonra çalışır.
 
 Windows 10/11, Linux Mint Cinnamon (X11) ve macOS Tahoe için genel amaçlı masaüstü tıklama otomasyonu.
 
